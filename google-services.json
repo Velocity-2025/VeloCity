@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "115081735159",
+    "project_id": "velocity-68b51",
+    "storage_bucket": "velocity-68b51.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:115081735159:android:b3164b2b98284f274b5cf2",
+        "android_client_info": {
+          "package_name": "com.ravishanpasindu.VeloCity"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "115081735159-rfuinko80q3l147ae3n52kfv47t41urc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzQYyV3DEf-CTT4064p0vWrz2zV0xqCbE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "115081735159-rfuinko80q3l147ae3n52kfv47t41urc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
