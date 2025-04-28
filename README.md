@@ -1,50 +1,201 @@
-# Welcome to your Expo app 👋
+# VeloCity - IoT-Based Bicycle Renting App 🚲
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A smart IoT-based bicycle renting system built with **React Native (Expo)** and **Firebase**, designed for urban mobility solutions.
 
-## Get started
+---
 
-1. Install dependencies
+## 🔄 Project Overview
 
-   ```bash
-   npm install
-   ```
+VeloCity offers users the ability to rent bicycles via a mobile application, scan QR codes to unlock bicycles, track rides, and manage subscriptions. Admins can manage bicycle stations, bicycles, and locks, and track user activities.
 
-2. Start the app
+The project integrates **ESP32 microcontrollers** at each bicycle lock, listening for database updates and automatically unlocking bicycles when users initiate a ride.
 
-   ```bash
-    npx expo start
-   ```
+---
 
-In the output, you'll find options to open the app in a
+## 🔧 Key Features
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- User Authentication (Email/Password, Phone OTP, Google Sign-In)
+- Explore Bicycle Stations with Real-time Availability
+- QR Code Scanning for Unlocking Bicycles
+- Ride Time Tracking and History Management
+- Subscription Management System
+- Admin Panel for Managing Stations, Locks, Bicycles, and Notifications
+- Realtime ESP32 Integration for Unlocking Bicycles
+- Push Notifications (Plan reminders, promotions)
+- Ride Path Recording (with Offline Sync)
+- Animated Ride Summary and Ride Statistics
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+---
 
-## Get a fresh project
+## 🔗 Technologies Used
 
-When you're ready, run:
+- **Frontend:** React Native (Expo)
+- **Navigation:** Expo Router
+- **Backend Services:**
+  - Firebase Authentication
+  - Firestore Database (User profiles, rides, subscriptions)
+  - Realtime Database (Stations, locks, bicycle statuses)
+- **IoT Hardware:** ESP32 Microcontrollers
+- **Location Services:** Expo Location, Google Maps API
+- **Payments (Optional):** Stripe Integration (future)
+- **Notifications:** Expo Push Notifications
 
-```bash
-npm run reset-project
+---
+
+## 🏛️ System Architecture
+
+```plaintext
+[Mobile App] ➔ [Firebase Backend]
+                        ➔ [Firestore for User Data]
+                        ➔ [Realtime Database for Station Data]
+                        ➔ [ESP32 Devices listen to Realtime Database]
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## 🔹 Screenshots
 
-To learn more about developing your project with Expo, look at the following resources:
+| App Screen | Description |
+|:---|:---|
+| Welcome Page | Beautiful cycling scenery animation |
+| Login/Signup | Email/Phone/Google Authentication |
+| Dashboard | Shows stations and available bicycles |
+| QR Scanner | Scan to unlock bicycle |
+| Ride Tracker | Live ride tracking and timer |
+| Admin Panel | Manage stations, locks, users, and analytics |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+*(Add your screenshots here if you want, like by uploading to GitHub or embedding)*
 
-## Join the community
+---
 
-Join our community of developers creating universal apps.
+## 🔧 How to Run Locally
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Prerequisites
+- Node.js installed
+- Expo CLI installed globally:
+
+```bash
+npm install -g expo-cli
+```
+
+- A Firebase project (configured)
+- Expo Go App (for testing on Android/iOS)
+
+---
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/your-username/velocity-bicycle-renting-app.git
+cd velocity-bicycle-renting-app
+```
+
+---
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+or
+
+```bash
+yarn install
+```
+
+---
+
+### 3. Setup Environment Variables
+
+Create a `.env` file at the root with your Firebase credentials:
+
+```env
+FIREBASE_API_KEY=your_api_key
+FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+FIREBASE_PROJECT_ID=your_project_id
+FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+FIREBASE_APP_ID=your_app_id
+DATABASE_URL=https://your_project-default-rtdb.region.firebasedatabase.app/
+GOOGLE_MAPS_API_KEY=your_google_maps_api_key
+GOOGLE_CLIENT_ID=your_google_client_id
+```
+
+---
+
+### 4. Start the Project
+
+```bash
+npm start
+```
+
+This will open the Expo DevTools in your browser. Then:
+- Run on your Android device using Expo Go app (scan the QR code)
+- Or run on an iOS simulator/Android emulator
+
+---
+
+### 5. Firebase Setup (Important!)
+
+- **Authentication:** Enable Email/Password, Phone, Google Sign-In
+- **Firestore Rules:** Secure your Firestore access properly
+- **Realtime Database Rules:** Secure bicycle station and lock data
+- **Push Notifications:** Setup Expo Push Tokens if needed
+
+---
+
+## 📥 Deployment
+
+If you want to build the APK / AAB:
+
+```bash
+npx expo install expo-dev-client
+expo run:android
+```
+
+Or use [EAS Build](https://docs.expo.dev/build/introduction/):
+
+```bash
+eas build -p android --profile production
+eas build -p ios --profile production
+```
+
+---
+
+## 📈 Future Improvements
+
+- Integrate in-app payment gateway (Stripe)
+- Gamify rides (points and achievements)
+- Add multi-language support
+- Predictive station demand using AI
+- Full-fledged Web Admin Portal
+
+---
+
+## 🚀 Contributing
+
+Contributions are welcome! Feel free to fork the repository, make changes, and submit a pull request.
+
+---
+
+## 📦 License
+
+This project is licensed under the MIT License. See `LICENSE` file for more information.
+
+---
+
+# 📢 Contact
+
+**Developer:** Pasindu Ravishan  
+**LinkedIn:** www.linkedin.com/in/pasindu-ravishan-74281629b  
+**GitHub:** https://github.com/PasinduRavishan  
+
+Feel free to reach out if you have any questions or ideas!
+
+---
+
+# 💸 Project Demo Video (Optional)
+
+*(If you record a small demo video, you can upload to YouTube and link it here.)*
+
