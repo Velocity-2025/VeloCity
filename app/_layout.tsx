@@ -43,6 +43,10 @@ export default function RootLayout() {
               <Stack.Screen name="auth" />
               <Stack.Screen name="ride" />
               <Stack.Screen name="payment" />
+              <Stack.Screen name="success" />
+              <Stack.Screen name="buy" />
+              
+              
             </Stack>
 
             {/* ✅ Status Bar for fullscreen experience */}

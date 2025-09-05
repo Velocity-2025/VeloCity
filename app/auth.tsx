@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+
+
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -31,7 +33,6 @@ import Animated, {
   Extrapolate,
   withSequence,
   withDelay,
-  runOnJS,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { auth, db } from '../firebaseConfig';
@@ -44,126 +45,96 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  ApplicationVerifier,
+
+  Auth,
 } from 'firebase/auth';
 import * as Google from 'expo-auth-session/providers/google';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { User } from 'firebase/auth';
-import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 import Constants from 'expo-constants';
 
-const {
-  googleClientId,
-  googleIosClientId,
-  googleAndroidClientId,
-} = Constants.expoConfig?.extra ?? {};
 
+const { googleClientId, googleIosClientId, googleAndroidClientId } = Constants.expoConfig?.extra ?? {};
 const { width } = Dimensions.get('window');
-
 WebBrowser.maybeCompleteAuthSession();
 
 export default function AuthScreen() {
-  // 🔒 For reCAPTCHA:
-  const recaptchaVerifier = useRef<FirebaseRecaptchaVerifierModal>(null);
-
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
-  const [email, onChangeEmail] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
-  const [Nic, setNic] = useState<string>('');
-  const [name, setName] = useState<string>('');
+  const [email, onChangeEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [Nic, setNic] = useState('');
+  const [name, setName] = useState('');
   const [isValidEmail, setIsValidEmail] = useState(false);
   const [isValidPassword, setIsValidPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [verificationId, setVerificationId] = useState<string | null>(null);
-
-  // 🔥 Current user state
   const [user, setUser] = useState<User | null>(null);
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [otpCode, setOtpCode] = useState('');
 
-  // Animations
   const formPosition = useSharedValue(0);
   const backgroundOpacity = useSharedValue(0);
   const logoScale = useSharedValue(0.8);
   const formOpacity = useSharedValue(0);
   const buttonScale = useSharedValue(1);
 
-  // Phone / OTP state
-  const [phoneNumber, setPhoneNumber] = useState<string>('');
-  const [otpCode, setOtpCode] = useState<string>('');
-  const [confirmationResult, setConfirmationResult] = useState<any>(null);
-
-  // Google Sign-In
   const [request, response, promptAsync] = Google.useAuthRequest({
     clientId: googleClientId,
     iosClientId: googleIosClientId,
     androidClientId: googleAndroidClientId,
-    webClientId: googleClientId, // You can keep same as default client ID
+    webClientId: googleClientId,
   });
 
-  // Check if user is logged in
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        setUser(firebaseUser);
-      } else {
-        setUser(null);
-      }
+      if (firebaseUser) setUser(firebaseUser);
+      else setUser(null);
       setLoading(false);
     });
     return () => unsubscribe();
   }, []);
 
-  // Animate on mount
   useEffect(() => {
     backgroundOpacity.value = withTiming(1, { duration: 800 });
-    logoScale.value = withSequence(
-      withTiming(1.1, { duration: 400 }),
-      withTiming(1, { duration: 300 })
-    );
+    logoScale.value = withSequence(withTiming(1.1, { duration: 400 }), withTiming(1, { duration: 300 }));
     formOpacity.value = withDelay(400, withTiming(1, { duration: 600 }));
   }, []);
 
-  // Validate email & password
   useEffect(() => {
-    if (email) {
-      setIsValidEmail(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
-    }
-    if (password) {
-      setIsValidPassword(password.length >= 6);
-    }
+    setIsValidEmail(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    setIsValidPassword(password.length >= 6);
   }, [email, password]);
 
-  // Show error alerts
   useEffect(() => {
-    if (errorMessage) {
-      Alert.alert('Error', errorMessage);
-    }
+    if (errorMessage) Alert.alert('Error', errorMessage);
   }, [errorMessage]);
 
-  // Handle Google sign-in
   useEffect(() => {
     if (response?.type === 'success') {
-      const { accessToken } = response.authentication!;
+      const accessToken = response?.authentication?.accessToken;
+      if (!accessToken) {
+        console.error('Access token is null or undefined.');
+        return;
+      }
       const credential = GoogleAuthProvider.credential(null, accessToken);
       signInWithCredential(auth, credential)
         .then(async (userCredential) => {
           const user = userCredential.user;
-          const userData = {
-            uid: user.uid,
-            name: user.displayName || '',
-            email: user.email || '',
-            profilePicture: user.photoURL || '',
-            createdAt: new Date(),
-          };
           const userRef = doc(db, 'users', user.uid);
           const userSnap = await getDoc(userRef);
-
           if (!userSnap.exists()) {
-            await setDoc(userRef, userData);
-            Alert.alert('Welcome!', 'Your account has been created!');
+            await setDoc(userRef, {
+              uid: user.uid,
+              name: user.displayName || '',
+              email: user.email || '',
+              profilePicture: user.photoURL || '',
+              createdAt: new Date(),
+            });
+            //Alert.alert('Welcome!', 'Your account has been created!');
           } else {
-            Alert.alert('Welcome back!', 'Logged in successfully!');
+            //Alert.alert('Welcome back!', 'Logged in successfully!');
           }
           router.push('/(tabs)/Dashboard');
         })
@@ -174,28 +145,30 @@ export default function AuthScreen() {
     }
   }, [response]);
 
-  // =====================
-  // PHONE AUTH FUNCTIONS
-  // =====================
 
+ 
+  
   const handleSendOTP = async () => {
-    if (!phoneNumber) {
-      Alert.alert('Missing phone number', 'Please enter your phone number.');
-      return;
-    }
+    if (!phoneNumber) return Alert.alert('Missing phone number', 'Please enter your phone number.');
     try {
+      
+      
       const phoneProvider = new PhoneAuthProvider(auth);
-      const verId = await phoneProvider.verifyPhoneNumber(
-        phoneNumber,
-        recaptchaVerifier.current as ApplicationVerifier
-      );
+      const verId = await phoneProvider.verifyPhoneNumber(phoneNumber, undefined);
       setVerificationId(verId);
       Alert.alert('OTP Sent!');
-    } catch (err: any) {
+    } catch (err) {
       console.error('OTP Error', err);
-      Alert.alert('Error', err.message);
+      if (err instanceof Error) {
+        Alert.alert('Error', err.message);
+      } else {
+        Alert.alert('Error', 'An unknown error occurred.');
+      }
     }
   };
+
+
+
 
   const handleVerifyOTP = async () => {
     if (!verificationId) {
@@ -242,7 +215,7 @@ export default function AuthScreen() {
         createdAt: new Date().toISOString(),
       });
 
-      Alert.alert('Success', 'Account created! Please log in.');
+      //Alert.alert('Success', 'Account created! Please log in.');
       setIsLogin(true); // Switch to login
     } catch (error: any) {
       setErrorMessage(error.message);
@@ -268,10 +241,10 @@ export default function AuthScreen() {
       if (userSnap.exists()) {
         const userData = userSnap.data();
         if (userData.isAdmin) {
-          Alert.alert('Admin Login', 'Redirecting to Admin Panel...');
+          //Alert.alert('Admin Login', 'Redirecting to Admin Panel...');
           router.replace('../admin/');
         } else {
-          Alert.alert('Welcome!', 'Logged in successfully!');
+          //Alert.alert('Welcome!', 'Logged in successfully!');
           router.replace('/(tabs)/Dashboard');
         }
       } else {
@@ -425,11 +398,7 @@ export default function AuthScreen() {
           </Text>
         </View>
 
-        {/* 🔐 reCAPTCHA Modal */}
-        <FirebaseRecaptchaVerifierModal
-          ref={recaptchaVerifier}
-          firebaseConfig={auth.app.options}
-        />
+        
 
         <Animated.View style={[styles.formContainer, formContainerStyle]} pointerEvents="box-none">
           {/* =================================== */}
@@ -672,6 +641,8 @@ export default function AuthScreen() {
                 )}
               </TouchableOpacity>
             </View>
+            
+
 
             <TouchableOpacity
               style={styles.submitButton}

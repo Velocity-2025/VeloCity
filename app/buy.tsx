@@ -33,7 +33,7 @@ export default function BuySubscriptionPage() {
         }),
       });
 
-      Alert.alert("Payment Successful", "Subscription activated!");
+      //Alert.alert("Payment Successful", "Subscription activated!");
       router.replace("/success");
     } catch (error) {
       console.error("Failed to update Firestore:", error);

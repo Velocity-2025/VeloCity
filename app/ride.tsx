@@ -398,13 +398,13 @@ export default function RideScreen() {
             </View>
           </View>
 
-          <View style={styles.priceContainer}>
-            <Text style={styles.priceLabel}>Estimated Cost</Text>
+          {/* <View style={styles.priceContainer}>
+            <Text style={styles.priceLabel}>Estimated Cost</Text> */}
             {/* Show dynamic fare in UI */}
-            <Text style={styles.price}>
-              LKR {calculateDynamicFare(elapsedTime).toFixed(2)}
+            {/* <Text style={styles.price}> */}
+              {/* LKR {calculateDynamicFare(elapsedTime).toFixed(2)}
             </Text>
-          </View>
+          </View> */}
         </View>
       </View>
     </View>
