@@ -13,7 +13,7 @@ import Animated, {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFonts, Poppins_700Bold, Poppins_500Medium } from '@expo-google-fonts/poppins';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import AnimatedLogo from '../components/AnimatedLogo';
+// import AnimatedLogo from '../components/AnimatedLogo';
 
 
 
@@ -92,7 +92,7 @@ export default function Welcome() {
 
       <View style={styles.content}>
         <Animated.View style={[styles.titleContainer, titleStyle]}>
-          <AnimatedLogo size={120} color="#e8f48c" borderColor='#0ff' borderWidth={4} />
+          {/* <AnimatedLogo size={120} color="#e8f48c" borderColor='#0ff' borderWidth={4} /> */}
           <Text style={styles.title}>VeloCity</Text>
           <Text style={styles.caption}>Ride the Future</Text>
         </Animated.View>

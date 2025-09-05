@@ -64,7 +64,7 @@ export default function StationBikes() {
       await updateAvailableBicycles(stationId);
     }
   
-    Alert.alert("Success", `Bicycle "${bicycleId}" unlocked!`);
+    //Alert.alert("Success", `Bicycle "${bicycleId}" unlocked!`);
   
     router.replace({
       pathname: "/ride",

@@ -1,6 +1,8 @@
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useAuth } from "../../contexts/AuthContext";
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
+import { auth } from "../../firebaseConfig"; // Adjust the path to your Firebase configuration file
 
 export default function ProfileScreen() {
   const { user, userDetails, logout } = useAuth();
@@ -11,10 +13,12 @@ export default function ProfileScreen() {
     router.replace("/auth");
   };
 
-  if (!user) {
-    router.replace("/auth");
-    return null;
-  }
+  useEffect(() => {
+    //const user = auth.currentUser;
+    if (!user) {
+      router.replace('/auth'); 
+    }
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -22,11 +26,11 @@ export default function ProfileScreen() {
 
       <View style={styles.card}>
         <Text style={styles.label}>Email:</Text>
-        <Text style={styles.value}>{user.email ?? "No email available"}</Text>
+        <Text style={styles.value}>{user?.email ?? "No email available"}</Text>
 
         <Text style={styles.label}>Name:</Text>
         <Text style={styles.value}>
-          {userDetails?.name ?? user.displayName ?? "No name available"}
+          {userDetails?.name ?? user?.displayName ?? "No name available"}
         </Text>
 
         <Text style={styles.label}>Total Rides:</Text>

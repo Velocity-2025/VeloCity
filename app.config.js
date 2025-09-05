@@ -6,7 +6,7 @@ export default {
     slug: 'VeloCity',
     version: '1.0.0',
     orientation: 'portrait',
-    icon: './assets/images/icon.png',
+    icon: './icon.png',
     scheme: 'myapp',
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
@@ -24,7 +24,7 @@ export default {
         },
       },
       adaptiveIcon: {
-        foregroundImage: './assets/images/adaptive-icon.png',
+        foregroundImage: './assets/images/adaptive.png',
         backgroundColor: '#ffffff',
       },
       package: 'com.ravishanpasindu.VeloCity',
@@ -36,13 +36,6 @@ export default {
       favicon: './assets/images/favicon.png',
     },
     plugins: [
-      [
-        'expo-firebase-core',
-        {
-          androidGoogleServicesFile: './google-services.json',
-          // iosGoogleServicesFile: './GoogleService-Info.plist',
-        },
-      ],
       'expo-router',
       [
         'expo-splash-screen',
@@ -53,6 +46,21 @@ export default {
           backgroundColor: '#ffffff',
         },
       ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Velocity to use your location."
+        }
+      ],
+      [
+        'expo-notifications',
+        {
+          icon: './assets/images/notification-icon.png',
+          color: '#ffffff',
+          defaultChannel: 'default',
+        },
+      ],
+      'expo-dev-client',
     ],
     experiments: {
       typedRoutes: true,
