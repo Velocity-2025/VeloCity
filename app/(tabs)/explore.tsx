@@ -66,14 +66,17 @@ export default function ExploreScreen() {
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => {
-        router.replace('/Dashboard'); // 🔄 Redirect to a specific page
-        return true; // 🚫 Prevent default back behavior
+        router.replace('/Dashboard');
+        return true;
       };
 
-      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
 
-      return () =>
-        BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+      
+      return () => backHandler.remove();
     }, [])
   );
 

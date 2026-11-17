@@ -39,7 +39,6 @@ import { auth, db } from '../firebaseConfig';
 import * as WebBrowser from 'expo-web-browser';
 import {
   GoogleAuthProvider,
-  PhoneAuthProvider,
   signInWithCredential,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -54,7 +53,7 @@ import { User } from 'firebase/auth';
 import Constants from 'expo-constants';
 
 
-const { googleClientId, googleIosClientId, googleAndroidClientId } = Constants.expoConfig?.extra ?? {};
+const { googleClientId, googleIosClientId, googleAndroidClientId, googleWebClientId } = Constants.expoConfig?.extra ?? {};
 const { width } = Dimensions.get('window');
 WebBrowser.maybeCompleteAuthSession();
 
@@ -69,10 +68,7 @@ export default function AuthScreen() {
   const [isValidPassword, setIsValidPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(true);
-  const [verificationId, setVerificationId] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [otpCode, setOtpCode] = useState('');
 
   const formPosition = useSharedValue(0);
   const backgroundOpacity = useSharedValue(0);
@@ -80,11 +76,10 @@ export default function AuthScreen() {
   const formOpacity = useSharedValue(0);
   const buttonScale = useSharedValue(1);
 
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    clientId: googleClientId,
+  const [request, response, promptAsync] = Google.useIdTokenAuthRequest({
+    clientId: googleWebClientId || googleClientId,
     iosClientId: googleIosClientId,
     androidClientId: googleAndroidClientId,
-    webClientId: googleClientId,
   });
 
   useEffect(() => {
@@ -113,12 +108,12 @@ export default function AuthScreen() {
 
   useEffect(() => {
     if (response?.type === 'success') {
-      const accessToken = response?.authentication?.accessToken;
-      if (!accessToken) {
-        console.error('Access token is null or undefined.');
+      const idToken = response.params?.id_token;
+      if (!idToken) {
+        console.error('ID token is null or undefined.');
         return;
       }
-      const credential = GoogleAuthProvider.credential(null, accessToken);
+      const credential = GoogleAuthProvider.credential(idToken);
       signInWithCredential(auth, credential)
         .then(async (userCredential) => {
           const user = userCredential.user;
@@ -148,46 +143,6 @@ export default function AuthScreen() {
 
  
   
-  const handleSendOTP = async () => {
-    if (!phoneNumber) return Alert.alert('Missing phone number', 'Please enter your phone number.');
-    try {
-      
-      
-      const phoneProvider = new PhoneAuthProvider(auth);
-      const verId = await phoneProvider.verifyPhoneNumber(phoneNumber, undefined);
-      setVerificationId(verId);
-      Alert.alert('OTP Sent!');
-    } catch (err) {
-      console.error('OTP Error', err);
-      if (err instanceof Error) {
-        Alert.alert('Error', err.message);
-      } else {
-        Alert.alert('Error', 'An unknown error occurred.');
-      }
-    }
-  };
-
-
-
-
-  const handleVerifyOTP = async () => {
-    if (!verificationId) {
-      Alert.alert('No OTP Sent', 'Please request an OTP first.');
-      return;
-    }
-    if (!otpCode) {
-      Alert.alert('Missing OTP', 'Please enter the OTP you received.');
-      return;
-    }
-    try {
-      const credential = PhoneAuthProvider.credential(verificationId, otpCode);
-      //await signInWithCredential(auth, credential);
-      Alert.alert('Phone verified!');
-    } catch (err: any) {
-      Alert.alert('Invalid Code', err.message);
-    }
-  };
-
   // ==========================
   // EMAIL/PASSWORD FUNCTIONS
   // ==========================
@@ -568,49 +523,6 @@ export default function AuthScreen() {
                 </View>
               )}
             </View>
-
-            {/* PHONE INPUT + OTP */}
-            <View style={styles.inputContainer}>
-              <UserCircle size={20} color="#3498db" style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Phone Number (+1...)"
-                placeholderTextColor="rgba(255,255,255,0.6)"
-                keyboardType="phone-pad"
-                value={phoneNumber}
-                onChangeText={setPhoneNumber}
-              />
-            </View>
-
-            <TouchableOpacity
-              style={[styles.submitButton, { marginBottom: 10 }]}
-              onPress={handleSendOTP}
-            >
-              <LinearGradient colors={['#3498db', '#2980b9']} style={styles.buttonGradient}>
-                <Text style={styles.submitButtonText}>Send OTP</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-
-            <View style={styles.inputContainer}>
-              <UserCircle size={20} color="#3498db" style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Enter OTP"
-                placeholderTextColor="rgba(255,255,255,0.6)"
-                keyboardType="number-pad"
-                value={otpCode}
-                onChangeText={setOtpCode}
-              />
-            </View>
-
-            <TouchableOpacity
-              style={[styles.submitButton, { marginBottom: 10 }]}
-              onPress={handleVerifyOTP}
-            >
-              <LinearGradient colors={['#3498db', '#2980b9']} style={styles.buttonGradient}>
-                <Text style={styles.submitButtonText}>Verify OTP</Text>
-              </LinearGradient>
-            </TouchableOpacity>
 
             <View style={styles.inputContainer}>
               <Lock size={20} color="#3498db" style={styles.inputIcon} />
